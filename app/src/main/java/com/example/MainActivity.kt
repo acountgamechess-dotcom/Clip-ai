@@ -71,12 +71,6 @@ import com.example.ui.motion.LocalUiSound
 import com.example.ui.motion.MotionConfig
 import com.example.ui.motion.MotionTokens
 import com.example.ui.motion.UiSoundEngine
-import androidx.compose.runtime.CompositionLocalProvider
-import com.example.ui.motion.LocalMotionConfig
-import com.example.ui.motion.LocalUiSound
-import com.example.ui.motion.MotionConfig
-import com.example.ui.motion.MotionTokens
-import com.example.ui.motion.UiSoundEngine
 import com.example.ui.theme.ElectricCyan
 import com.example.ui.theme.KlipAITheme
 import com.example.ui.theme.ObsidianBase

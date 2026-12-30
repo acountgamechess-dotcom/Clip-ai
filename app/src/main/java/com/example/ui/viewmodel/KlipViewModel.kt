@@ -504,15 +504,6 @@ class KlipViewModel(
         updateActiveProject { it.copy(captionsJson = CaptionSerializer.encode(current)) }
     }
 
-    fun reorderCaptions(fromIndex: Int, toIndex: Int) {
-        val current = _activeCaptions.value.toMutableList()
-        if (fromIndex !in current.indices || toIndex !in current.indices || fromIndex == toIndex) return
-        val moved = current.removeAt(fromIndex)
-        current.add(toIndex, moved)
-        _activeCaptions.value = current
-        updateActiveProject { it.copy(captionsJson = CaptionSerializer.encode(current)) }
-    }
-
     fun duplicateProject(project: ClipProject) {
         viewModelScope.launch {
             val copy = project.copy(
