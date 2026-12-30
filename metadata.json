@@ -1,0 +1,6 @@
+{
+  "name": "KlipAI",
+  "description": "Studio pembuat klip video modern dengan editan AI, auto-download tautan, caption animasi, dan ekspor MP4.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

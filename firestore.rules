@@ -1,0 +1,151 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core security helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidAspectRatio(val) {
+      return val in ['PORTRAIT_9_16', 'PORTRAIT_4_5', 'SQUARE_1_1', 'LANDSCAPE_16_9'];
+    }
+
+    function isValidFilterPreset(val) {
+      return val in ['ORIGINAL', 'CYBER_NEON', 'CINEMA_TEAL', 'WARM_GOLD', 'NEON_CORAL', 'NOIR_BW', 'RETRO_FADE'];
+    }
+
+    function isValidCaptionStyle(val) {
+      return val in ['HORMOZI', 'KARAOKE', 'NEON_GLOW', 'MINIMAL', 'PUNCH_POP'];
+    }
+
+    function isValidClipStatus(val) {
+      return val in ['DRAFT', 'READY', 'EXPORTED'];
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string &&
+        data.userId == request.auth.uid &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        (!('photoUrl' in data) || data.photoUrl == null || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+        data.defaultAspectRatio is string && isValidAspectRatio(data.defaultAspectRatio) &&
+        data.defaultCaptionStyle is string && isValidCaptionStyle(data.defaultCaptionStyle) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidClipProject(data) {
+      return data.userId is string &&
+        data.userId == request.auth.uid &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.sourceUrl is string && data.sourceUrl.size() <= 1000 &&
+        data.durationMs is int && data.durationMs >= 0 && data.durationMs <= 86400000 &&
+        data.width is int && data.width >= 0 && data.width <= 16384 &&
+        data.height is int && data.height >= 0 && data.height <= 16384 &&
+        data.trimStartMs is int && data.trimStartMs >= 0 && data.trimStartMs <= 86400000 &&
+        data.trimEndMs is int && data.trimEndMs >= 0 && data.trimEndMs <= 86400000 &&
+        data.speed is number && data.speed >= 0.25 && data.speed <= 4.0 &&
+        data.volume is number && data.volume >= 0.0 && data.volume <= 1.0 &&
+        data.muted is bool &&
+        data.fadeIn is bool &&
+        data.fadeOut is bool &&
+        data.aspectRatio is string && isValidAspectRatio(data.aspectRatio) &&
+        data.filterPreset is string && isValidFilterPreset(data.filterPreset) &&
+        data.filterIntensity is number && data.filterIntensity >= 0.0 && data.filterIntensity <= 1.0 &&
+        data.captionStyle is string && isValidCaptionStyle(data.captionStyle) &&
+        data.captionsJson is string && data.captionsJson.size() <= 20000 &&
+        data.watermarkText is string && data.watermarkText.size() <= 80 &&
+        data.showSafeZone is bool &&
+        data.viralScore is int && data.viralScore >= 0 && data.viralScore <= 100 &&
+        data.aiNotes is string && data.aiNotes.size() <= 2000 &&
+        data.status is string && isValidClipStatus(data.status) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    // Per-user profile & defaults
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll(['userId', 'displayName', 'defaultAspectRatio', 'defaultCaptionStyle', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'displayName', 'photoUrl', 'defaultAspectRatio', 'defaultCaptionStyle', 'createdAt', 'updatedAt']) &&
+        isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'defaultAspectRatio', 'defaultCaptionStyle', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Per-user synced clip projects
+      match /projects/{projectId} {
+        allow get: if isOwner(userId) && isValidId(projectId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(projectId) &&
+          incoming().keys().hasAll([
+            'userId', 'title', 'sourceUrl', 'durationMs', 'width', 'height',
+            'trimStartMs', 'trimEndMs', 'speed', 'volume', 'muted', 'fadeIn',
+            'fadeOut', 'aspectRatio', 'filterPreset', 'filterIntensity',
+            'captionStyle', 'captionsJson', 'watermarkText', 'showSafeZone',
+            'viralScore', 'aiNotes', 'status', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'title', 'sourceUrl', 'durationMs', 'width', 'height',
+            'trimStartMs', 'trimEndMs', 'speed', 'volume', 'muted', 'fadeIn',
+            'fadeOut', 'aspectRatio', 'filterPreset', 'filterIntensity',
+            'captionStyle', 'captionsJson', 'watermarkText', 'showSafeZone',
+            'viralScore', 'aiNotes', 'status', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidClipProject(incoming());
+
+        allow update: if isOwner(userId) &&
+          isValidId(projectId) &&
+          isValidClipProject(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'sourceUrl', 'durationMs', 'width', 'height',
+            'trimStartMs', 'trimEndMs', 'speed', 'volume', 'muted', 'fadeIn',
+            'fadeOut', 'aspectRatio', 'filterPreset', 'filterIntensity',
+            'captionStyle', 'captionsJson', 'watermarkText', 'showSafeZone',
+            'viralScore', 'aiNotes', 'status', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(projectId);
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">KlipAI</string>
+    <string name="tagline">Studio Klip Video &amp; Editan AI</string>
+    <string name="nav_studio">Studio</string>
+    <string name="nav_ai">AI Edit</string>
+    <string name="nav_library">Pustaka</string>
+    <string name="nav_settings">Setelan</string>
+    <string name="action_import_link">Import Link</string>
+    <string name="action_pick_video">Pilih Video</string>
+    <string name="action_create_clip">Buat Klip</string>
+    <string name="action_export">Export MP4</string>
+    <string name="action_share">Bagikan</string>
+    <string name="action_copy">Salin</string>
+    <string name="action_cancel">Batal</string>
+    <string name="cd_hero_banner">Ilustrasi studio editing video modern</string>
+    <string name="cd_empty_clips">Ilustrasi daftar klip kosong</string>
+    <string name="cd_play_pause">Putar atau jeda video</string>
+    <string name="cd_back">Kembali</string>
+</resources>

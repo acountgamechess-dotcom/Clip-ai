@@ -1,0 +1,194 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private studio preferences and creator profile for a Google-authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase Auth UID matching document path."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Creator display name (1-80 chars)."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional avatar URL (max 500 chars)."
+        },
+        "defaultAspectRatio": {
+          "type": "string",
+          "enum": ["PORTRAIT_9_16", "PORTRAIT_4_5", "SQUARE_1_1", "LANDSCAPE_16_9"],
+          "description": "Preferred default aspect ratio."
+        },
+        "defaultCaptionStyle": {
+          "type": "string",
+          "enum": ["HORMOZI", "KARAOKE", "NEON_GLOW", "MINIMAL", "PUNCH_POP"],
+          "description": "Preferred default caption style."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "displayName", "defaultAspectRatio", "defaultCaptionStyle", "createdAt", "updatedAt"]
+    },
+    "ClipProject": {
+      "title": "ClipProject",
+      "description": "User-owned video clip editing project metadata synced to Cloud Firestore.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Clip project title (1-140 chars)."
+        },
+        "sourceUrl": {
+          "type": "string",
+          "description": "Optional source link URL (0-1000 chars)."
+        },
+        "durationMs": {
+          "type": "integer",
+          "description": "Source video duration in milliseconds (>= 0)."
+        },
+        "width": {
+          "type": "integer",
+          "description": "Source width in pixels (>= 0)."
+        },
+        "height": {
+          "type": "integer",
+          "description": "Source height in pixels (>= 0)."
+        },
+        "trimStartMs": {
+          "type": "integer",
+          "description": "Trim start position in ms (>= 0)."
+        },
+        "trimEndMs": {
+          "type": "integer",
+          "description": "Trim end position in ms (>= 0)."
+        },
+        "speed": {
+          "type": "number",
+          "description": "Playback speed multiplier (0.25-4.0)."
+        },
+        "volume": {
+          "type": "number",
+          "description": "Audio volume (0.0-1.0)."
+        },
+        "muted": {
+          "type": "boolean",
+          "description": "Whether clip audio is muted."
+        },
+        "fadeIn": {
+          "type": "boolean",
+          "description": "Whether fade-in effect is enabled."
+        },
+        "fadeOut": {
+          "type": "boolean",
+          "description": "Whether fade-out effect is enabled."
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["PORTRAIT_9_16", "PORTRAIT_4_5", "SQUARE_1_1", "LANDSCAPE_16_9"],
+          "description": "Target aspect ratio enum name."
+        },
+        "filterPreset": {
+          "type": "string",
+          "enum": ["ORIGINAL", "CYBER_NEON", "CINEMA_TEAL", "WARM_GOLD", "NEON_CORAL", "NOIR_BW", "RETRO_FADE"],
+          "description": "Visual color grading preset enum name."
+        },
+        "filterIntensity": {
+          "type": "number",
+          "description": "Filter strength (0.0-1.0)."
+        },
+        "captionStyle": {
+          "type": "string",
+          "enum": ["HORMOZI", "KARAOKE", "NEON_GLOW", "MINIMAL", "PUNCH_POP"],
+          "description": "Animated caption style enum name."
+        },
+        "captionsJson": {
+          "type": "string",
+          "description": "Serialized timed caption list (0-20000 chars)."
+        },
+        "watermarkText": {
+          "type": "string",
+          "description": "Optional watermark handle (0-80 chars)."
+        },
+        "showSafeZone": {
+          "type": "boolean",
+          "description": "Whether Reels/TikTok safe zone guides are shown."
+        },
+        "viralScore": {
+          "type": "integer",
+          "description": "AI viral hook score (0-100)."
+        },
+        "aiNotes": {
+          "type": "string",
+          "description": "AI director notes and hook text (0-2000 chars)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["DRAFT", "READY", "EXPORTED"],
+          "description": "Clip workflow status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "sourceUrl",
+        "durationMs",
+        "width",
+        "height",
+        "trimStartMs",
+        "trimEndMs",
+        "speed",
+        "volume",
+        "muted",
+        "fadeIn",
+        "fadeOut",
+        "aspectRatio",
+        "filterPreset",
+        "filterIntensity",
+        "captionStyle",
+        "captionsJson",
+        "watermarkText",
+        "showSafeZone",
+        "viralScore",
+        "aiNotes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user creator profile and studio defaults."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ClipProject" },
+      "description": "Per-user synced video clip project metadata."
+    }
+  }
+}
